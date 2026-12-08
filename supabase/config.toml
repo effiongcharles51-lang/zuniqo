@@ -1,0 +1,4 @@
+project_id = "zuniqo"
+
+[functions.zuniqo-generate-question-batch]
+verify_jwt = true

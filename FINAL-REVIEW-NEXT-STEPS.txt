@@ -1,0 +1,24 @@
+ZUNIQO FINAL REVIEW — APPLY STEPS
+
+1. Keep your existing root .env file. Do not share it.
+2. Extract this ZIP over your existing ~/Desktop/zuniqo project folder, allowing files to be replaced.
+3. Confirm src/main.jsx now exists.
+4. The obsolete Firebase functions/ directory is intentionally absent from this package. Remove the old local folder if it still exists.
+5. In Terminal:
+   cd ~/Desktop/zuniqo
+   npm run verify:source
+   npm run build
+   npm run lint
+6. Supabase:
+   - Apply supabase/migrations/202612070014_competitive_quiz_reservation_performance.sql.
+   - The corrected 202612070011_ranked_squad_wars_2v2.sql declares v_match_end. If the earlier Squad Wars migration failed before being successfully rerun, apply the corrected file. If it already ran successfully after that correction, do not rerun it unnecessarily.
+   - Confirm migrations 202612070010, 202612070012, and 202612070013 were applied.
+7. Deploy the board Edge Function if the current deployed version does not include practice-match XP isolation:
+   supabase functions deploy zuniqo-ranked-board
+
+Important verification limits:
+- The source verifier passed in this review.
+- npm ci timed out in the review environment, so no production build or lint result is claimed.
+- Live Supabase migration state was not accessible from this review.
+- Competitive Tic-Tac-Toe RPC definitions are not in this ZIP and need verification in the live database.
+- Live two-account friend play, two-account ranked Chess/Checkers, and four-account Squad Wars tests remain required.
