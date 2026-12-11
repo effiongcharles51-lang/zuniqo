@@ -1,0 +1,13 @@
+ZUNIQO ADMIN DESIGN UPDATE
+
+This update removes the legacy NEXORA-style admin overrides from src/index.css. Those global rules were being applied after/alongside the dashboard stylesheet and forced the navy/purple sidebar, purple highlights and dark metric cards visible in the screenshot.
+
+The admin dashboard now uses a separate visual identity:
+- cool light-grey workspace background
+- white sidebar and management panels
+- graphite/navy typography
+- cobalt blue primary actions and active navigation
+- restrained teal details and warm amber highlights
+- consistent borders, spacing, hover and focus states
+
+No database schema, authentication, game logic, payment logic, or question-bank records were changed in this design-only update.

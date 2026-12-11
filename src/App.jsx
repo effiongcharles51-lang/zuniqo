@@ -8,6 +8,7 @@ import CompetitiveStandings from "./CompetitiveStandings";
 import FriendHub from "./FriendHub";
 import RankedBoardMatch from "./RankedBoardMatch";
 import OnlineStrategy from "./OnlineStrategy";
+import AdminDashboard from "./AdminDashboard";
 import "./index.css";
 
 const games = [
@@ -135,11 +136,6 @@ export default function App() {
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [practiceStats, setPracticeStats] = useState({ rounds: 0, bestScore: 0, totalScore: 0, history: [] });
   const [isQuestionAdmin, setIsQuestionAdmin] = useState(false);
-  const [questionGenerating, setQuestionGenerating] = useState(false);
-  const [questionBatchResult, setQuestionBatchResult] = useState("");
-  const [questionTopic, setQuestionTopic] = useState("general knowledge");
-  const [questionDifficulty, setQuestionDifficulty] = useState("mixed");
-  const [questionCount, setQuestionCount] = useState("50");
 
   const navItems = [
     ["home", "Overview", "⌂"],
@@ -147,7 +143,7 @@ export default function App() {
     ["competitive", "Competitive", "⚔"],
     ["divisions", "Ranks", "◇"],
     ["leaderboard", "Leaderboard", "☷"],
-    ...(isQuestionAdmin ? [["questionAdmin", "Question Bank", "⚙"]] : []),
+    ...(isQuestionAdmin ? [["admin", "Admin", "⚙"], ["questionAdmin", "Question Bank", "▤"]] : []),
   ];
 
   useEffect(() => {
@@ -171,8 +167,9 @@ export default function App() {
           if (error) throw error;
           if (!mounted) return;
           setProfile({ ...player, uid: player.id });
-          const adminRole = authUser.app_metadata?.role || player?.role || player?.account_role;
-          setIsQuestionAdmin(["admin", "super_admin", "question_admin"].includes(adminRole) || player?.is_admin === true || player?.is_super_admin === true || player?.question_admin === true);
+          const { data: adminAccess, error: adminError } = await supabase.rpc("zuniqo_is_admin");
+          if (adminError) console.warn("Admin access check unavailable:", adminError);
+          setIsQuestionAdmin(adminAccess === true);
 
           try {
             const { data: sessions, error: historyError } = await supabase
@@ -249,7 +246,9 @@ export default function App() {
           if (profileError) throw profileError;
           setUser({ ...data.user, uid: data.user.id });
           setProfile({ ...player, uid: player.id });
-          setIsQuestionAdmin(["admin", "super_admin", "question_admin"].includes(data.user.app_metadata?.role) || player?.is_admin === true || player?.is_super_admin === true || player?.question_admin === true);
+          const { data: adminAccess, error: adminError } = await supabase.rpc("zuniqo_is_admin");
+          if (adminError) console.warn("Admin access check unavailable:", adminError);
+          setIsQuestionAdmin(adminAccess === true);
           setAuthMessage("Your ZUNIQO player account is ready!");
           setActive("games");
         } else {
@@ -262,7 +261,9 @@ export default function App() {
         if (profileError) throw profileError;
         setUser({ ...data.user, uid: data.user.id });
         setProfile({ ...player, uid: player.id });
-        setIsQuestionAdmin(["admin", "super_admin", "question_admin"].includes(data.user.app_metadata?.role) || player?.is_admin === true || player?.is_super_admin === true || player?.question_admin === true);
+        const { data: adminAccess, error: adminError } = await supabase.rpc("zuniqo_is_admin");
+        if (adminError) console.warn("Admin access check unavailable:", adminError);
+        setIsQuestionAdmin(adminAccess === true);
         setPassword("");
         setAuthMessage("Welcome back to ZUNIQO!");
         setActive("games");
@@ -275,7 +276,7 @@ export default function App() {
 
   function navigateTo(page) {
     const playerPages = ["games", "competitive", "divisions", "leaderboard"];
-    if (page === "questionAdmin" && !isQuestionAdmin) return;
+    if (["admin", "questionAdmin"].includes(page) && !isQuestionAdmin) return;
     if (playerPages.includes(page) && !user) {
       setAuthMode("register");
       setAuthError("");
@@ -308,30 +309,6 @@ export default function App() {
     } catch (error) {
       console.error("Could not save practice result:", error);
       setAuthError("Your practice result could not be saved: " + error.message);
-    }
-  }
-
-  async function handleGenerateQuestionBatch(event) {
-    event.preventDefault();
-    if (!isQuestionAdmin) return;
-    setQuestionGenerating(true);
-    setQuestionBatchResult("");
-    try {
-      const { data, error } = await supabase.functions.invoke("zuniqo-generate-question-batch", {
-        body: {
-          count: Math.max(10, Math.min(100, Number(questionCount) || 50)),
-          topic: questionTopic.trim() || "general knowledge",
-          difficulty: questionDifficulty,
-        },
-      });
-      if (error) throw error;
-      if (!data?.success) throw new Error(data?.error || "Question generation did not complete.");
-      setQuestionBatchResult(`${data.inserted} new questions submitted to both question banks for review. They will not appear in competitive play until approved.`);
-    } catch (error) {
-      console.error("Question batch generation failed:", error);
-      setQuestionBatchResult(error.message || "Question generation failed. Confirm the Supabase Edge Function and OPENAI_API_KEY are configured.");
-    } finally {
-      setQuestionGenerating(false);
     }
   }
 
@@ -622,19 +599,20 @@ export default function App() {
           </>
         )}
 
+        {active === "admin" && isQuestionAdmin && (
+          <AdminDashboard onOpenQuestionBank={() => navigateTo("questionAdmin")} />
+        )}
+
         {active === "questionAdmin" && isQuestionAdmin && (
           <section className="page-section question-admin-page">
-            <div className="eyebrow">ZUNIQO CONTROL ROOM</div>
+            <div className="eyebrow">ZUNIQO CONTROL ROOM / CONTENT</div>
             <h1 className="page-title">QUESTION <span>BANK.</span></h1>
-            <p className="page-intro">Generate original questions for Practice and Competitive Quiz Clash. The server validates and deduplicates every batch.</p>
-            <form className="question-admin-form" onSubmit={handleGenerateQuestionBatch}>
-              <label>QUESTION TOPIC<input value={questionTopic} onChange={(event) => setQuestionTopic(event.target.value)} maxLength={80} placeholder="e.g. science and technology" /></label>
-              <label>DIFFICULTY<select value={questionDifficulty} onChange={(event) => setQuestionDifficulty(event.target.value)}><option value="mixed">Mixed</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label>
-              <label>QUESTIONS TO GENERATE<select value={questionCount} onChange={(event) => setQuestionCount(event.target.value)}><option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option></select></label>
-              <button className="primary-button" type="submit" disabled={questionGenerating}>{questionGenerating ? "GENERATING…" : "GENERATE QUESTION BATCH ↗"}</button>
-            </form>
-            {questionBatchResult && <p className="question-admin-result" role="status">{questionBatchResult}</p>}
-            <div className="question-admin-info"><strong>AUTOMATIC REPLENISHMENT</strong><p>Generated questions are submitted as pending for review. Only approved questions can enter a live question round. AI usage depends on your configured provider.</p></div>
+            <p className="page-intro">Manage the existing approved question collection. Monthly sourcing of completely new questions is planned for a later update.</p>
+            <div className="question-admin-info">
+              <strong>QUESTION BANK STATUS</strong>
+              <p>The current question collection remains in place. This page no longer triggers paid AI generation. New question sourcing, importing, validation and review workflows will be added after the core website and admin dashboard are stable.</p>
+            </div>
+            <button className="primary-button" type="button" onClick={() => navigateTo("admin")}>← BACK TO ADMIN DASHBOARD</button>
           </section>
         )}
 

@@ -1,0 +1,77 @@
+
+> zuniqo@0.0.0 verify:source
+> node scripts/verify-zuniqo.mjs
+
+ZUNIQO SOURCE VERIFICATION
+--------------------------
+PASS practice: 20,000 questions; 0 invalid; 0 duplicate records
+PASS competitive: 21,393 questions; 0 invalid; 0 duplicate records
+Question-bank SHA-256: d0e12eb3c635b91c8ba4f94ef09535f37118debf0041cc1e70b9f0373ba8c3bb
+Question-bank file size: 10,780,505 bytes
+PASS source file: src/main.jsx
+PASS source file: src/App.jsx
+PASS source file: src/FriendHub.jsx
+PASS source file: src/GameArena.jsx
+PASS source file: src/ExtraGames.jsx
+PASS source file: src/CompetitiveArena.jsx
+PASS source file: src/CompetitiveStandings.jsx
+PASS source file: src/OnlineStrategy.jsx
+PASS source file: src/RankedBoardMatch.jsx
+PASS source file: src/BoardComputer.jsx
+PASS source file: src/SquadWars.jsx
+PASS source file: src/supabase.js
+PASS source file: .env.example
+PASS source file: supabase/migrations/202612050001_zuniqo_strategy_rooms.sql
+PASS source file: supabase/migrations/202612050002_zuniqo_quiz_timeout_fix.sql
+PASS source file: supabase/migrations/202612050003_zuniqo_tap_arena.sql
+PASS source file: supabase/migrations/202612050004_zuniqo_tap_rank_integration.sql
+PASS source file: supabase/migrations/202612050005_monthly_competitive_brain_arena.sql
+PASS source file: supabase/migrations/202612070001_unified_competitive_quiz_xp.sql
+PASS source file: supabase/migrations/202612070002_ranked_strategy_rooms.sql
+PASS source file: supabase/migrations/202612070003_ranked_word_masters.sql
+PASS source file: supabase/migrations/202612070004_ranked_sudoku.sql
+PASS source file: supabase/migrations/202612070005_ranked_typing_rush.sql
+PASS source file: supabase/migrations/202612070006_ranked_word_search.sql
+PASS source file: supabase/migrations/202612070007_ranked_memory_match.sql
+PASS source file: supabase/migrations/202612070008_ranked_2048.sql
+PASS source file: supabase/migrations/202612070009_harder_mixed_word_search.sql
+PASS source file: supabase/migrations/202612070010_ranked_chess_checkers_backend.sql
+PASS source file: supabase/migrations/202612070011_ranked_squad_wars_2v2.sql
+PASS source file: supabase/migrations/202612070012_practice_friend_invites.sql
+PASS source file: supabase/migrations/202612070013_practice_xp_isolation.sql
+PASS source file: supabase/migrations/202612070014_competitive_quiz_reservation_performance.sql
+PASS source file: supabase/functions/zuniqo-generate-question-batch/index.ts
+PASS source file: supabase/functions/zuniqo-ranked-board/index.ts
+PASS legacy Firebase file removed: functions/index.js
+PASS legacy Firebase file removed: functions/package.json
+PASS legacy Firebase file removed: functions/package-lock.json
+PASS legacy Firebase file removed: functions/import-question-bank.mjs
+PASS legacy Firebase file removed: functions/set-question-admin.mjs
+PASS active app and package configuration contain no Firebase references
+PASS ranked integration check: src/CompetitiveArena.jsx
+PASS ranked integration check: src/TapArena.jsx
+PASS ranked integration check: src/GameArena.jsx
+PASS ranked integration check: supabase/migrations/202612070002_ranked_strategy_rooms.sql
+PASS ranked integration check: supabase/migrations/202612070003_ranked_word_masters.sql
+PASS ranked integration check: supabase/migrations/202612070004_ranked_sudoku.sql
+PASS ranked integration check: supabase/migrations/202612070005_ranked_typing_rush.sql
+PASS ranked integration check: supabase/migrations/202612070006_ranked_word_search.sql
+PASS ranked integration check: supabase/migrations/202612070007_ranked_memory_match.sql
+PASS ranked integration check: supabase/migrations/202612070008_ranked_2048.sql
+PASS ranked integration check: supabase/migrations/202612070009_harder_mixed_word_search.sql
+PASS ranked integration check: supabase/migrations/202612070010_ranked_chess_checkers_backend.sql
+PASS ranked integration check: supabase/functions/zuniqo-ranked-board/index.ts
+PASS ranked integration check: src/SquadWars.jsx
+PASS ranked integration check: supabase/migrations/202612070011_ranked_squad_wars_2v2.sql
+PASS ranked integration check: supabase/migrations/202612070014_competitive_quiz_reservation_performance.sql
+PASS Strategy Wars loop variable declaration: supabase/migrations/202612050001_zuniqo_strategy_rooms.sql
+PASS Strategy Wars loop variable declaration: supabase/migrations/202612070002_ranked_strategy_rooms.sql
+PASS Quiz Clash 7-second and Word Masters 20-second timers
+PASS Checkers human turn starts and resets as Red
+PASS local Chess captured-piece trays are present
+PASS online Chess captured-piece display is present
+PASS practice Strategy Wars/Tic-Tac-Toe cannot award ranked XP
+
+ALL SOURCE AND QUESTION-BANK CHECKS PASSED.
+PASS Practice friend invite panel opens when requested
+PASS Squad Wars match-end timestamp variable is declared
